@@ -26,30 +26,10 @@
 
 ---
 
-## 빠른 실행 방법 (JDK 21 이상)
+## (선택) v2 내장 로컬 AI 모델 설정
 
-### 1. v1 실행 (콘솔)
-```bat
-cd v1
-run.bat
-```
-*(또는 수동 컴파일: `javac --release 21 -encoding UTF-8 -d bin src\prototype\*.java` 후 `java -cp bin prototype.PersonalQA`)*
-
-### 2. v2 실행 (웹 UI / 콘솔 / 테스트)
-```bat
-cd v2
-run_web.bat     :: 오프라인 웹 UI 실행 (127.0.0.1:8765)
-run.bat         :: 콘솔 버전 실행
-```
-
-자동 테스트 실행 (`v2/` 폴더 기준):
-```bat
-javac --release 21 -encoding UTF-8 -d bin src\module-info.java src\qa\*.java
-java --module-path bin -m QAProject/qa.SimilarityTest
-```
-
-### 3. (선택) v2 내장 로컬 AI 모델 설정
 GitHub 파일 크기 제한(100MB)으로 대용량 GGUF 모델과 추론 바이너리는 저장소에 포함하지 않았습니다.  
 내장 AI 초안 기능을 쓰려면 `v2/llm/` 폴더에 아래 파일을 넣어두면 자동으로 감지해 동작합니다. (없어도 오프라인 수동 입력 모드로 정상 동작합니다.)
+
 - `llama.cpp` Windows 바이너리 (`llama-server.exe` 및 필수 DLL)
 - GGUF 모델 파일 (예: `qwen2.5-1.5b-instruct-q4_k_m.gguf`)
