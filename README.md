@@ -26,7 +26,13 @@
 
 ---
 
-## (선택) v2 내장 로컬 AI 모델 설정
+## Windows 바로 실행 다운로드 (Releases)
+
+Java 설치나 모델 설정 없이 바로 실행하려면 [Releases 페이지](https://github.com/jinhyone135/JAVA-QA-Project/releases/latest)에서 `PersonalQA-v2.0-Windows.zip`을 받아 압축을 풀고 `PersonalQA.exe`를 실행하세요. (내장 AI `Qwen2.5-1.5B` 포함)
+
+---
+
+## (선택) 소스에서 내장 로컬 AI 모델 직접 설정
 
 GitHub 파일 크기 제한(100MB)으로 대용량 GGUF 모델과 추론 바이너리는 저장소에 포함하지 않았습니다.  
 내장 AI 초안 기능을 쓰려면 `v2/llm/` 폴더에 아래 파일을 넣어두면 자동으로 감지해 동작합니다. (없어도 오프라인 수동 입력 모드로 정상 동작합니다.)
