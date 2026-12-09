@@ -1,0 +1,10 @@
+bin/
+*.class
+*.dat
+unknown.txt
+.metadata/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db

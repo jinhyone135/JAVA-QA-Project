@@ -1,0 +1,27 @@
+# Java build output
+bin/
+*.class
+build_tmp/
+build_keep_tmp/
+
+# Runtime & user data
+*.dat
+unknown.txt
+learned.txt
+config.txt
+llm.txt
+
+# Packaged exe & large local LLM binaries (>100MB GitHub limit)
+dist/
+llm/
+*.gguf
+*.exe
+*.dll
+
+# IDE
+.metadata/
+.settings/
+.classpath
+.project
+.DS_Store
+Thumbs.db
