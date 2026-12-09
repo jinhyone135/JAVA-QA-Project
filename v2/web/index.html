@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Q&amp;A — 오프라인 개인 지식 캐시</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E07446'/%3E%3Cstop offset='100%25' stop-color='%23C25632'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='3' y='3' width='58' height='58' rx='15' fill='url(%23g)'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='21' font-weight='800' fill='%23ffffff'%3EQ%26amp%3BA%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root, [data-theme="light"] {
+      /* Claude 스타일 따뜻한 화이트·아이보리 캔버스 */
+      --bg: #faf9f5;
+      --sidebar: #f3f0e8;
+      --card: #ffffff;
+      --subcard: #f8f6f0;
+      --card-hover: #ece8de;
+      --border: #e5e0d5;
+      --fg: #1f1e1b;
+      --muted: #6e6a61;
+
+      /* 팔레트 포인트 컬러 (테라코타 · 세이지 · 오커 · 코랄 · 슬레이트 · 라벤더) */
+      --primary: #c96442;
+      --primary-fg: #ffffff;
+      --primary-soft: #fbf0ec;
+      --primary-border: #f0cfc3;
+
+      --success: #2b7a58;
+      --success-soft: #ecf6f0;
+      --success-border: #c5e6d4;
+
+      --warn: #a66314;
+      --warn-soft: #fef5e7;
+      --warn-border: #f3d9a8;
+
+      --err: #b8423d;
+      --err-soft: #fdeeee;
+      --err-border: #f3c8c6;
+
+      --slate: #3b6790;
+      --slate-soft: #edf4fa;
+      --slate-border: #c6dcf0;
+
+      --plum: #6c5294;
+      --plum-soft: #f4effa;
+      --plum-border: #dccff0;
+
+      --shadow: 0 2px 12px rgba(31, 30, 27, 0.045), 0 1px 2px rgba(31, 30, 27, 0.03);
+    }
+    [data-theme="dark"] {
+      /* Claude 다크 웜 차콜 톤 */
+      --bg: #1c1b18;
+      --sidebar: #161513;
+      --card: #24231f;
+      --subcard: #1e1d19;
+      --card-hover: #2d2b26;
+      --border: #34322c;
+      --fg: #eeece4;
+      --muted: #a39e93;
+
+      --primary: #d97757;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(217, 119, 87, 0.16);
+      --primary-border: rgba(217, 119, 87, 0.35);
+
+      --success: #5cc494;
+      --success-soft: rgba(92, 196, 148, 0.14);
+      --success-border: rgba(92, 196, 148, 0.30);
+
+      --warn: #eab354;
+      --warn-soft: rgba(234, 179, 84, 0.15);
+      --warn-border: rgba(234, 179, 84, 0.32);
+
+      --err: #e57373;
+      --err-soft: rgba(229, 115, 115, 0.15);
+      --err-border: rgba(229, 115, 115, 0.32);
+
+      --slate: #7fb2e0;
+      --slate-soft: rgba(127, 178, 224, 0.14);
+      --slate-border: rgba(127, 178, 224, 0.30);
+
+      --plum: #b39ddb;
+      --plum-soft: rgba(179, 157, 219, 0.14);
+      --plum-border: rgba(179, 157, 219, 0.30);
+
+      --shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      background: var(--bg); color: var(--fg);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Segoe UI", sans-serif;
+      font-size: 14.5px; line-height: 1.7; letter-spacing: -0.01em;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, .mono { font-family: "Cascadia Mono", "Consolas", monospace; }
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 274px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+
+    aside {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 2px 6px 6px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; letter-spacing: -0.04em; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(201, 100, 66, 0.25);
+    }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .palette-bar {
+      display: flex; gap: 6px; padding: 0 6px 10px;
+    }
+    .palette-dot { width: 14px; height: 5px; border-radius: 99px; opacity: 0.85; }
+
+    nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-btn {
+      width: 100%; border: 1px solid transparent; background: transparent;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; border-radius: 10px;
+      font-size: 13.5px; color: var(--muted); text-align: left;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .nav-btn:hover { background: var(--card-hover); color: var(--fg); }
+    .nav-btn.active {
+      background: var(--card); color: var(--fg); font-weight: 700;
+      border-color: var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill-muted { background: var(--subcard); color: var(--muted); border-color: var(--border); }
+    .pill-ok { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+    .pill-err { background: var(--err-soft); color: var(--err); border-color: var(--err-border); }
+    .pill-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .pill-slate { background: var(--slate-soft); color: var(--slate); border-color: var(--slate-border); }
+    .pill-plum { background: var(--plum-soft); color: var(--plum); border-color: var(--plum-border); }
+
+    .side-section { padding-top: 18px; border-top: 1px solid var(--border); }
+    .side-label { font-size: 11.5px; font-weight: 700; color: var(--muted); padding: 0 8px 8px; }
+    .top-item {
+      width: 100%; border: none; background: transparent;
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 7px 9px; border-radius: 8px;
+      font-size: 12.5px; color: var(--muted); text-align: left;
+    }
+    .top-item:hover { background: var(--card-hover); color: var(--fg); }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .llm-box {
+      padding: 12px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card);
+      font-size: 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot-on { background: var(--success); }
+    .dot-off { background: var(--muted); }
+
+    .side-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .side-actions button {
+      flex: 1; font-size: 12px; padding: 7px 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    }
+    .side-actions button:hover { border-color: var(--primary); color: var(--fg); }
+
+    main {
+      padding: 40px 44px; max-width: 880px; width: 100%; margin: 0 auto;
+    }
+    @media (max-width: 820px) { main { padding: 22px 16px; } }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .page-head { margin-bottom: 4px; }
+    .page-head h2 { margin: 0 0 6px; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    .search-input {
+      width: 100%; padding: 16px 104px 16px 20px;
+      border-radius: 16px; border: 1.5px solid var(--border);
+      background: var(--card); font-size: 15.5px;
+      box-shadow: var(--shadow); outline: none;
+      transition: border-color 0.16s, box-shadow 0.16s;
+    }
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow);
+    }
+    .search-btn {
+      position: absolute; right: 9px;
+      padding: 9px 20px; border-radius: 11px; border: none;
+      background: var(--primary); color: var(--primary-fg);
+      font-size: 13.5px; font-weight: 700;
+    }
+    .search-btn:hover { filter: brightness(0.94); }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px 28px;
+      box-shadow: var(--shadow);
+    }
+    .card-pass { border-left: 4px solid var(--success); }
+    .card-cand { border-left: 4px solid var(--warn); }
+    .card-miss { border-left: 4px solid var(--err); }
+    .card-note { border-left: 4px solid var(--slate); }
+
+    .subcard {
+      background: var(--subcard); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 15px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn:hover { border-color: var(--primary); background: var(--subcard); }
+    .btn:disabled { opacity: 0.55; cursor: wait; }
+    .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: transparent;
+    }
+    .btn-primary:hover { filter: brightness(0.94); background: var(--primary); border-color: transparent; }
+    .btn-danger { color: var(--err); }
+    .btn-danger:hover { border-color: var(--err-border); background: var(--err-soft); }
+
+    .input, .textarea {
+      width: 100%; padding: 11px 14px; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--subcard);
+      font-size: 13.5px; outline: none;
+    }
+    .input:focus, .textarea:focus {
+      border-color: var(--primary); background: var(--card);
+    }
+    .textarea { resize: vertical; line-height: 1.75; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .stack { display: flex; flex-direction: column; gap: 20px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 12px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+
+    .q-title {
+      font-size: 18px; font-weight: 800; letter-spacing: -0.015em;
+      margin: 14px 0 4px; line-height: 1.45;
+    }
+    .answer-body {
+      font-size: 15px; line-height: 1.85; white-space: pre-wrap;
+      margin: 8px 0 4px; padding: 16px 18px;
+      background: var(--subcard); border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      font-size: 12px; padding: 4px 11px; border-radius: 999px;
+      background: var(--plum-soft); border: 1px solid var(--plum-border); color: var(--plum);
+      font-weight: 500;
+    }
+
+    .bar-track { height: 8px; border-radius: 99px; background: var(--card); border: 1px solid var(--border); overflow: hidden; flex: 1; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 99px; }
+
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 50;
+      padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      background: var(--fg); color: var(--bg);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18); display: none;
+    }
+    .toast.show { display: block; }
+    .empty-state {
+      text-align: center; padding: 54px 24px; color: var(--muted);
+      background: var(--card); border: 1px dashed var(--border); border-radius: 16px;
+      line-height: 1.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- 좌측 사이드바 -->
+    <aside>
+      <div class="stack">
+        <div class="brand">
+          <div class="brand-icon">Q&amp;A</div>
+          <div>
+            <div class="brand-title">Personal Q&amp;A</div>
+          </div>
+        </div>
+        <div class="palette-bar" aria-hidden="true">
+          <span class="palette-dot" style="background:var(--primary);"></span>
+          <span class="palette-dot" style="background:var(--success);"></span>
+          <span class="palette-dot" style="background:var(--warn);"></span>
+          <span class="palette-dot" style="background:var(--slate);"></span>
+          <span class="palette-dot" style="background:var(--plum);"></span>
+        </div>
+
+        <nav>
+          <button class="nav-btn active" data-view="search">
+            <span>즉시 검색</span>
+            <span class="pill pill-primary mono">Ctrl+K</span>
+          </button>
+          <button class="nav-btn" data-view="review">
+            <span>미답변 · AI 검수</span>
+            <span id="badgeUnk" class="pill pill-warn mono">0</span>
+          </button>
+          <button class="nav-btn" data-view="library">
+            <span>내 지식 사전</span>
+            <span id="badgeKb" class="pill pill-ok mono">0</span>
+          </button>
+        </nav>
+
+        <div class="side-section">
+          <div class="side-label">자주 묻는 질문 TOP 5</div>
+          <div id="top5List" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="llm-box">
+          <div class="row">
+            <span style="display:flex;align-items:center;gap:6px;font-weight:700;">
+              <span id="llmDot" class="dot dot-off"></span>
+              <span id="llmTitle">로컬 AI 확인 중...</span>
+            </span>
+            <span id="llmTag" class="muted">토큰 0원</span>
+          </div>
+          <div id="llmSub" class="muted truncate">Strata / 내장 AI 자동 감지</div>
+          <button id="stopBundledBtn" class="btn" style="display:none;padding:4px 8px;font-size:11px;margin-top:4px;">내장 AI 끄기 (RAM 해제)</button>
+        </div>
+        <div class="side-actions">
+          <button id="themeBtn" title="다크/라이트 모드 전환">테마 전환</button>
+          <button id="shutdownBtn" title="지식 저장 후 서버 종료">종료</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 우측 메인 -->
+    <main>
+      <!-- 1. 즉시 검색 -->
+      <section id="view-search" class="view active stack">
+        <div class="stack-sm">
+          <div class="search-wrap">
+            <input id="qInput" class="search-input" type="text"
+                   placeholder="기억나는 말투 그대로 질문해 보세요... (Enter)" autocomplete="off" />
+            <button id="qBtn" class="search-btn">검색</button>
+          </div>
+          <div class="row small muted" style="padding:0 4px;">
+            <span id="searchMeta">검증된 확정 지식에서만 즉시 답변합니다.</span>
+          </div>
+        </div>
+
+        <div id="searchResult">
+          <div class="empty-state">
+            <div style="font-size:15px;font-weight:700;color:var(--fg);margin-bottom:6px;">
+              무엇이 헷갈리시나요?
+            </div>
+            <div class="small">
+              이미 등록한 지식은 즉시 답변하고, 모호하면 후보를 띄워 별칭으로 학습합니다.<br/>
+              지식에 없는 질문이면 지어내지 않고 솔직하게 모른다고 답합니다.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 미답변 · AI 검수 -->
+      <section id="view-review" class="view stack">
+        <div class="row">
+          <div>
+            <h2 style="margin:0;font-size:17px;">미답변 질문 검수 (unknown.txt)</h2>
+            <div class="small muted">로컬 AI(Strata/Ollama)가 초안만 만들고, 승인한 답만 knowledge.txt에 저장됩니다.</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="pruneUnkBtn" class="btn" style="display:none;">등록 완료 항목 정리</button>
+            <button id="refreshUnkBtn" class="btn">새로고침</button>
+          </div>
+        </div>
+        <div id="reviewList" class="stack"></div>
+      </section>
+
+      <!-- 3. 내 지식 사전 -->
+      <section id="view-library" class="view stack">
+        <div class="row">
+          <div>
+            <h2 style="margin:0;font-size:17px;">내 지식 사전 (knowledge.txt)</h2>
+            <div class="small muted">질문·답변의 단일 원본입니다. 메모장에서 수정 후 '다시 불러오기'를 누르면 즉시 반영됩니다.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="toggleAddBtn" class="btn btn-primary">+ 새 지식 추가</button>
+            <button id="openTxtBtn" class="btn">메모장으로 열기</button>
+            <button id="reloadBtn" class="btn">다시 불러오기</button>
+          </div>
+        </div>
+
+        <div id="addForm" class="card stack-sm" style="display:none;">
+          <div style="font-weight:700;font-size:13.5px;">새 지식 직접 등록</div>
+          <input id="addQ" class="input" placeholder="대표 질문 (예: HashMap 순회하는 법)" />
+          <textarea id="addA" class="textarea" rows="3" placeholder="검증된 답변 (2~3문장 권장)"></textarea>
+          <input id="addAliases" class="input" placeholder="별칭 (선택, | 로 구분 — 예: 해시맵 반복 | 맵 순회)" />
+          <div style="display:flex;gap:8px;">
+            <button id="saveAddBtn" class="btn btn-primary">knowledge.txt 에 저장</button>
+            <button id="cancelAddBtn" class="btn">취소</button>
+          </div>
+        </div>
+
+        <input id="libFilter" class="input" placeholder="지식 검색/필터링 (질문, 답변, 별칭)..." />
+        <div id="libList" class="stack"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let state = { status: null, items: [], drafts: {}, libExpanded: false };
+    const LIB_COLLAPSE_LIMIT = 3;
+
+    function escHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    async function api(path, payload) {
+      const opt = payload !== undefined
+        ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }
+        : { method: "GET" };
+      const res = await fetch(path, opt);
+      const data = await res.json();
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || ("요청 실패 (" + res.status + ")"));
+      }
+      return data;
+    }
+
+    // 테마 (기본: Claude 따뜻한 화이트 라이트 모드)
+    const savedTheme = localStorage.getItem("qa-theme-v2") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    $("themeBtn").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      const next = cur === "light" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("qa-theme-v2", next);
+    };
+
+    // 네비게이션
+    function showView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      $("view-" + name).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+      if (name === "review") loadReview();
+      if (name === "library") loadLibrary();
+      if (name === "search") $("qInput").focus();
+    }
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => showView(b.dataset.view));
+
+    document.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        showView("search");
+        $("qInput").select();
+      }
+    });
+
+    // 상태 갱신
+    async function refreshStatus() {
+      try {
+        const st = await api("/api/status");
+        state.status = st;
+        $("badgeKb").textContent = st.kbCount;
+        $("badgeUnk").textContent = st.pendingUnknownCount;
+        $("badgeUnk").className = "pill mono " + (st.pendingUnknownCount > 0 ? "pill-warn" : "pill-muted");
+
+        if (st.llm) {
+          $("llmDot").className = "dot dot-on";
+          $("llmTitle").textContent = st.llm.engineName + " 연결됨";
+          $("llmSub").textContent = st.llm.displayName;
+          $("stopBundledBtn").style.display = st.bundledRunning ? "inline-flex" : "none";
+        } else if (st.bundledAvailable) {
+          $("llmDot").className = "dot";
+          $("llmDot").style.background = "var(--primary)";
+          $("llmTitle").textContent = "내장 AI 대기 중";
+          $("llmSub").textContent = (st.bundledModel || "Qwen2.5") + " (RAM 0MB · 클릭 시 기동)";
+          $("stopBundledBtn").style.display = "none";
+        } else {
+          $("llmDot").className = "dot dot-off";
+          $("llmTitle").textContent = "로컬 AI 미실행";
+          $("llmSub").textContent = "오프라인 수동 모드";
+          $("stopBundledBtn").style.display = "none";
+        }
+
+        const topEl = $("top5List");
+        if (!st.top5.length) {
+          topEl.innerHTML = `<div class="small muted" style="padding:4px 7px;">아직 조회 기록 없음</div>`;
+        } else {
+          topEl.innerHTML = st.top5.map((t, i) => `
+            <button class="top-item" data-q="${escHtml(t.question)}">
+              <span class="truncate">${i + 1}. ${escHtml(t.question)}</span>
+              <span class="mono" style="flex-shrink:0;">${t.hitCount}회</span>
+            </button>
+          `).join("");
+          topEl.querySelectorAll(".top-item").forEach(b => b.onclick = () => {
+            showView("search");
+            $("qInput").value = b.dataset.q;
+            doAsk(b.dataset.q);
+          });
+        }
+      } catch (e) {
+        toast("상태 조회 실패: " + e.message);
+      }
+    }
+
+    // 1. 질문 검색
+    async function doAsk(raw) {
+      const q = (raw ?? $("qInput").value).trim();
+      if (!q) return;
+      try {
+        const res = await api("/api/ask", { q });
+        renderAskResult(res, q);
+        refreshStatus();
+      } catch (e) {
+        toast(e.message);
+      }
+    }
+
+    function renderAskResult(res, origQuery) {
+      const box = $("searchResult");
+      if (res.type === "PASS") {
+        const it = res.item;
+        const ms = res.elapsedMs < 1 ? "< 1ms" : (res.elapsedMs.toFixed(1) + "ms");
+        box.innerHTML = `
+          <div class="card card-pass stack-sm">
+            <div class="row">
+              <span class="pill pill-ok">신뢰도 ${res.confidence}% · 검증된 확정 지식</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="small muted">${ms} · 조회 ${it.hitCount}회 · 토큰 0원</span>
+                <button id="copyBtn" class="btn">답변 복사</button>
+              </div>
+            </div>
+            <div class="q-title">[Q] ${escHtml(it.question)}</div>
+            <p class="answer-body">${escHtml(it.answer)}</p>
+            ${it.aliases.length ? `
+              <div class="chips" style="padding-top:14px;margin-top:4px;border-top:1px solid var(--border);">
+                ${it.aliases.map(a => `<span class="chip"># ${escHtml(a)}</span>`).join("")}
+              </div>` : ""}
+          </div>`;
+        $("copyBtn").onclick = async () => {
+          try { await navigator.clipboard.writeText(it.answer); toast("답변을 클립보드에 복사했습니다."); }
+          catch { toast("복사에 실패했습니다."); }
+        };
+      } else if (res.type === "CAND") {
+        box.innerHTML = `
+          <div class="card card-cand stack">
+            <div class="row">
+              <span class="pill pill-warn">후보 구간 (${res.confidence}%) · 오답 방지 확인</span>
+              <span class="small muted">맞는 항목을 고르면 "${escHtml(res.query)}" 표현이 별칭으로 학습됩니다</span>
+            </div>
+            <div class="stack-sm">
+              ${res.candidates.map((c, idx) => `
+                <div class="subcard row">
+                  <div style="min-width:0;flex:1;">
+                    <div style="font-weight:700;font-size:15px;">${idx + 1}. ${escHtml(c.question)}</div>
+                    <div class="small muted" style="margin-top:5px;">유사도 ${c.confidence}%</div>
+                  </div>
+                  <button class="btn btn-primary pick-cand" data-q="${escHtml(c.question)}">이 답이 맞음 (별칭 학습)</button>
+                </div>
+              `).join("")}
+            </div>
+            <div>
+              <button id="rejectCandBtn" class="btn">해당하는 질문 없음 → unknown.txt 에 기록</button>
+            </div>
+          </div>`;
+        box.querySelectorAll(".pick-cand").forEach(b => b.onclick = async () => {
+          try {
+            const lr = await api("/api/learn-alias", { question: b.dataset.q, alias: origQuery });
+            toast(lr.learned ? "별칭으로 학습했습니다! 다음부터 100% 바로 답합니다." : "답변을 확인했습니다.");
+            renderAskResult({ type: "PASS", confidence: 100, elapsedMs: 0.1, item: lr.item }, origQuery);
+            refreshStatus();
+          } catch (e) { toast(e.message); }
+        });
+        $("rejectCandBtn").onclick = async () => {
+          try {
+            const mr = await api("/api/reject-candidates", { q: origQuery });
+            renderAskResult(mr, origQuery);
+            refreshStatus();
+          } catch (e) { toast(e.message); }
+        };
+      } else {
+        box.innerHTML = `
+          <div class="card card-miss stack">
+            <div class="row">
+              <span class="pill pill-err">매칭 없음 · 할루시네이션 차단</span>
+              <span class="small muted">unknown.txt 에 기록됨</span>
+            </div>
+            <div style="font-size:15.5px;line-height:1.6;">
+              <strong>"${escHtml(res.query)}"</strong>에 대한 확정 지식이 없습니다.
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:4px;">
+              <button id="goReviewBtn" class="btn btn-primary">미답변 · AI 검수 탭에서 바로 채우기 →</button>
+            </div>
+          </div>`;
+        $("goReviewBtn").onclick = () => showView("review");
+      }
+    }
+
+    $("qBtn").onclick = () => doAsk();
+    $("qInput").addEventListener("keydown", e => { if (e.key === "Enter") doAsk(); });
+
+    // 2. 미답변 · AI 검수
+    async function loadReview() {
+      const box = $("reviewList");
+      box.innerHTML = `<div class="small muted">불러오는 중...</div>`;
+      try {
+        const data = await api("/api/unknown");
+        $("pruneUnkBtn").style.display = data.registeredCount > 0 ? "inline-flex" : "none";
+        if (!data.pending.length) {
+          box.innerHTML = `<div class="empty-state">처리할 미등록 질문이 없습니다.</div>`;
+          return;
+        }
+        const llmOn = !!data.llm || !!data.bundledAvailable;
+        const aiEngineName = data.llm ? data.llm.engineName : "내장 AI";
+        box.innerHTML = data.pending.map((u, idx) => {
+          const d = state.drafts[u.question];
+          return `
+            <div class="card stack-sm" data-unk-idx="${idx}">
+              <div class="row">
+                <div style="font-size:15px;font-weight:700;">
+                  ${escHtml(u.question)} <span class="small muted" style="font-weight:400;">(${u.count}회)</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  ${llmOn ? `<button class="btn btn-primary gen-draft-btn" data-q="${escHtml(u.question)}">${d ? "초안 다시 생성" : aiEngineName + " 초안 생성 (토큰 0원)"}</button>` : ""}
+                  <button class="btn manual-btn" data-q="${escHtml(u.question)}">직접 입력</button>
+                  <button class="btn btn-danger discard-btn" data-q="${escHtml(u.question)}">버리기</button>
+                </div>
+              </div>
+              ${d ? renderDraftEditor(u.question, d) : `<div class="small muted">${llmOn ? (data.llm ? "초안 생성을 누르면 로컬 AI가 2~3문장 초안과 별칭을 만듭니다. 승인 전엔 저장되지 않습니다." : "내장 소형 AI(" + escHtml(data.bundledModel || "Qwen2.5") + ")가 대기 중입니다. 누르면 자동 기동해 초안을 생성합니다.") : "로컬 AI가 꺼져 있어 '직접 입력'으로 바로 등록할 수 있습니다. (설정 탭에서 Strata 주소 연결 가능)"}</div>`}
+            </div>`;
+        }).join("");
+
+        box.querySelectorAll(".gen-draft-btn").forEach(b => b.onclick = async () => {
+          const q = b.dataset.q;
+          b.disabled = true;
+          b.textContent = data.llm ? "초안 생성 중..." : "내장 AI 기동 및 초안 생성 중...";
+          try {
+            const dr = await api("/api/unknown/draft", { q });
+            state.drafts[q] = dr;
+            loadReview();
+            refreshStatus();
+          } catch (e) {
+            toast("초안 생성 실패: " + e.message);
+            loadReview();
+          }
+        });
+
+        box.querySelectorAll(".manual-btn").forEach(b => b.onclick = () => {
+          const q = b.dataset.q;
+          state.drafts[q] = { manual: true, answer: "", aliases: [] };
+          loadReview();
+        });
+
+        box.querySelectorAll(".discard-btn").forEach(b => b.onclick = async () => {
+          const q = b.dataset.q;
+          try {
+            await api("/api/unknown/discard", { q });
+            delete state.drafts[q];
+            toast("unknown.txt 에서 삭제했습니다.");
+            loadReview();
+            refreshStatus();
+          } catch (e) { toast(e.message); }
+        });
+
+        box.querySelectorAll(".approve-btn").forEach(b => b.onclick = async () => {
+          const q = b.dataset.q;
+          const wrap = b.closest(".draft-editor");
+          const a = wrap.querySelector(".draft-ans").value.trim();
+          const aliases = wrap.querySelector(".draft-alias").value.trim();
+          if (!a) { toast("답변 내용을 입력해 주세요."); return; }
+          try {
+            await api("/api/unknown/approve", { q, a, aliases });
+            delete state.drafts[q];
+            toast("knowledge.txt 에 확정 저장했습니다!");
+            loadReview();
+            refreshStatus();
+          } catch (e) { toast(e.message); }
+        });
+      } catch (e) {
+        box.innerHTML = `<div class="card small">오류: ${escHtml(e.message)}</div>`;
+      }
+    }
+
+    function renderDraftEditor(q, d) {
+      // 미검증 AI 초안은 검증된 지식(초록 pill-ok)과 혼동되지 않도록 경고/주의 색상만 사용한다.
+      const confClass = d.confidence < 55 ? "pill-err" : "pill-warn";
+      const header = d.manual
+        ? `<span class="pill pill-primary">직접 입력 모드</span>`
+        : `<div class="row">
+             <span class="pill pill-warn">[AI 초안 — 미검증] ${escHtml(d.engineName)} / ${escHtml(d.modelName)}</span>
+             <span class="pill ${confClass}">AI 자체 추정 ${d.confidence}% (${escHtml(d.confidenceLabel)})</span>
+           </div>
+           <div class="small" style="color:var(--err);margin-top:2px;">⚠ AI가 자체 생성한 미검증 초안입니다. 할루시네이션 가능성이 있으니 반드시 사실 확인·수정 후 저장하세요.</div>`;
+      return `
+        <div class="subcard stack-sm draft-editor" style="margin-top:4px;">
+          ${header}
+          <textarea class="textarea draft-ans" rows="3" placeholder="확정할 답변 (2~3문장)">${escHtml(d.answer || "")}</textarea>
+          <input class="input draft-alias" placeholder="별칭 (| 로 구분)" value="${escHtml((d.aliases || []).join(" | "))}" />
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary approve-btn" data-q="${escHtml(q)}">확정 저장 (knowledge.txt)</button>
+          </div>
+        </div>`;
+    }
+
+    $("refreshUnkBtn").onclick = () => { loadReview(); refreshStatus(); };
+    $("pruneUnkBtn").onclick = async () => {
+      try {
+        const r = await api("/api/unknown/prune", {});
+        toast(`이미 등록된 ${r.pruned}줄을 unknown.txt 에서 정리했습니다.`);
+        loadReview(); refreshStatus();
+      } catch (e) { toast(e.message); }
+    };
+
+    // 3. 내 지식 사전
+    async function loadLibrary() {
+      try {
+        const data = await api("/api/knowledge");
+        state.items = data.items || [];
+        renderLibrary();
+      } catch (e) { toast(e.message); }
+    }
+
+    function renderLibrary() {
+      const f = $("libFilter").value.trim().toLowerCase();
+      const filtered = state.items.filter(k =>
+        !f || k.question.toLowerCase().includes(f)
+           || k.answer.toLowerCase().includes(f)
+           || k.aliases.some(a => a.toLowerCase().includes(f)));
+      const box = $("libList");
+      if (!filtered.length) {
+        box.innerHTML = `<div class="empty-state">일치하는 지식이 없습니다.</div>`;
+        return;
+      }
+      const hiddenCount = Math.max(0, filtered.length - LIB_COLLAPSE_LIMIT);
+      const visible = state.libExpanded ? filtered : filtered.slice(0, LIB_COLLAPSE_LIMIT);
+
+      const topBar = hiddenCount > 0
+        ? `<div class="row small muted" style="padding:2px 4px;">
+             <span>총 ${filtered.length}개 중 ${visible.length}개 표시 중</span>
+             <button class="btn lib-toggle-btn" style="padding:5px 12px;font-size:12.5px;">
+               ${state.libExpanded ? `접기 (${LIB_COLLAPSE_LIMIT}개만 보기) ▲` : `전체 펼치기 (+${hiddenCount}개) ▼`}
+             </button>
+           </div>`
+        : "";
+
+      const cardsHtml = visible.map((k, idx) => `
+        <div class="card stack-sm" style="padding:20px 24px;">
+          <div class="row">
+            <div style="font-weight:800;font-size:15.5px;">${idx + 1}. ${escHtml(k.question)}</div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="pill pill-muted">조회 ${k.hitCount}회</span>
+              <button class="btn btn-danger del-kb-btn" data-q="${escHtml(k.question)}">삭제</button>
+            </div>
+          </div>
+          <div class="answer-body" style="font-size:14px;padding:13px 16px;margin:2px 0;">${escHtml(k.answer)}</div>
+          ${k.aliases.length ? `<div class="chips" style="padding-top:4px;">${k.aliases.map(a => `<span class="chip"># ${escHtml(a)}</span>`).join("")}</div>` : ""}
+        </div>`).join("");
+
+      const bottomBtn = hiddenCount > 0
+        ? `<button class="btn lib-toggle-btn" style="width:100%;padding:12px;font-weight:700;background:var(--subcard);border-style:dashed;">
+             ${state.libExpanded ? `${LIB_COLLAPSE_LIMIT}개만 보기 (접기) ▲` : `나머지 ${hiddenCount}개 지식 더 보기 ▼`}
+           </button>`
+        : "";
+
+      box.innerHTML = topBar + cardsHtml + bottomBtn;
+
+      box.querySelectorAll(".lib-toggle-btn").forEach(b => b.onclick = () => {
+        state.libExpanded = !state.libExpanded;
+        renderLibrary();
+      });
+
+      box.querySelectorAll(".del-kb-btn").forEach(b => b.onclick = async () => {
+        const q = b.dataset.q;
+        if (!confirm(`"${q}" 지식을 삭제할까요? (knowledge.txt에서도 삭제됩니다)`)) return;
+        try {
+          await api("/api/knowledge/delete", { q });
+          toast("지식을 삭제했습니다.");
+          loadLibrary(); refreshStatus();
+        } catch (e) { toast(e.message); }
+      });
+    }
+
+    $("libFilter").addEventListener("input", () => { state.libExpanded = false; renderLibrary(); });
+    $("toggleAddBtn").onclick = () => { $("addForm").style.display = $("addForm").style.display === "none" ? "flex" : "none"; };
+    $("cancelAddBtn").onclick = () => { $("addForm").style.display = "none"; };
+    $("saveAddBtn").onclick = async () => {
+      try {
+        await api("/api/knowledge/add", {
+          q: $("addQ").value.trim(),
+          a: $("addA").value.trim(),
+          aliases: $("addAliases").value.trim()
+        });
+        $("addQ").value = ""; $("addA").value = ""; $("addAliases").value = "";
+        $("addForm").style.display = "none";
+        toast("새 지식을 저장했습니다!");
+        loadLibrary(); refreshStatus();
+      } catch (e) { toast(e.message); }
+    };
+    $("openTxtBtn").onclick = async () => {
+      try { await api("/api/open-file", { target: "knowledge" }); toast("knowledge.txt 를 열었습니다."); }
+      catch (e) { toast(e.message); }
+    };
+    $("reloadBtn").onclick = async () => {
+      try {
+        const r = await api("/api/reload", {});
+        toast(`다시 불러오기 완료 (전체 ${r.kbCount}건, 신규 ${r.added}건)`);
+        loadLibrary(); refreshStatus();
+      } catch (e) { toast(e.message); }
+    };
+
+    $("stopBundledBtn").onclick = async () => {
+      try {
+        await api("/api/llm/stop-bundled", {});
+        toast("내장 AI를 종료해 RAM을 해제했습니다.");
+        refreshStatus();
+      } catch (e) { toast(e.message); }
+    };
+
+    $("shutdownBtn").onclick = async () => {
+      if (!confirm("지식을 저장하고 PersonalQA 웹 서버를 종료할까요?")) return;
+      try { await api("/api/shutdown", {}); } catch {}
+      document.body.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100vh;color:var(--muted);font-size:15px;">PersonalQA가 안전하게 저장 및 종료되었습니다. 창을 닫아 주세요.</div>`;
+    };
+
+    refreshStatus();
+    $("qInput").focus();
+  </script>
+</body>
+</html>
